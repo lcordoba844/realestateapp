@@ -1,22 +1,31 @@
 package model;
 
 public class Province {
-    private int provinceId;
-    private String description;
+    private Integer id;
+    private String name;
+    private boolean active = true;
 
-    public int getProvinceId() {
-        return provinceId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setProvinceId(int provinceId) {
-        this.provinceId = provinceId;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
-    public String getDescription() {
-        return description;
+    public String getName() {
+        return name;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

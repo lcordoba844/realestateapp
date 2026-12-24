@@ -1,39 +1,59 @@
 package model;
 
-import java.util.Date;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public class Task {
-    private int taskId;
-    private String description;
-    private TaskState taskState;
-    private double price;
-    private Date dateOfAssignment;
-    private Date dateOfRealization;
-    private boolean isPaid;
-    private Date dateOfPayment;
+
+    private Integer id;
     private Property property;
+    private String title;
+    private String description;
+    private TaskStatus status;
+    private BigDecimal cost;
+    private LocalDateTime createdAt;
+    private LocalDateTime completedAt;
+    private boolean active = true;
 
-    public Task(String description, TaskState status, double price, boolean isPaid, Date dateOfAssignment, Date dateOfPayment, Property property) {
-        this.setDescription(description);
-        this.setTaskState(status);
-        this.setPrice(price);
-        this.setDateOfAssignment(dateOfAssignment);
-        this.setPaid(isPaid);
-        this.setDateOfPayment(dateOfPayment);
-        this.setProperty(property);
+    public Task() {
     }
 
-    public enum TaskState {
-        PENDING,
-        FINISHED
+    public Task(Integer id, Property property, String title, String description,
+                TaskStatus status, BigDecimal cost, LocalDateTime createdAt,
+                LocalDateTime completedAt, boolean active) {
+        this.id = id;
+        this.property = property;
+        this.title = title;
+        this.description = description;
+        this.status = status;
+        this.cost = cost;
+        this.createdAt = createdAt;
+        this.completedAt = completedAt;
+        this.active = active;
     }
 
-    public int getTaskId() {
-        return taskId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setTaskId(int taskId) {
-        this.taskId = taskId;
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public Property getProperty() {
+        return property;
+    }
+
+    public void setProperty(Property property) {
+        this.property = property;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public String getDescription() {
@@ -44,59 +64,43 @@ public class Task {
         this.description = description;
     }
 
-    public TaskState getTaskState() {
-        return taskState;
+    public TaskStatus getStatus() {
+        return status;
     }
 
-    public void setTaskState(TaskState taskState) {
-        this.taskState = taskState;
+    public void setStatus(TaskStatus status) {
+        this.status = status;
     }
 
-    public double getPrice() {
-        return price;
+    public BigDecimal getCost() {
+        return cost;
     }
 
-    public void setPrice(double price) {
-        this.price = price;
+    public void setCost(BigDecimal cost) {
+        this.cost = cost;
     }
 
-    public Date getDateOfAssignment() {
-        return dateOfAssignment;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setDateOfAssignment(Date dateOfAssignment) {
-        this.dateOfAssignment = dateOfAssignment;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
-    public Date getDateOfRealization() {
-        return dateOfRealization;
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
     }
 
-    public void setDateOfRealization(Date dateOfRealization) {
-        this.dateOfRealization = dateOfRealization;
+    public void setCompletedAt(LocalDateTime completedAt) {
+        this.completedAt = completedAt;
     }
 
-    public boolean isPaid() {
-        return isPaid;
+    public boolean isActive() {
+        return active;
     }
 
-    public void setPaid(boolean paid) {
-        isPaid = paid;
-    }
-
-    public Date getDateOfPayment() {
-        return dateOfPayment;
-    }
-
-    public void setDateOfPayment(Date dateOfPayment) {
-        this.dateOfPayment = dateOfPayment;
-    }
-
-    public Property getProperty() {
-        return property;
-    }
-
-    public void setProperty(Property prop) {
-        this.property = prop;
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

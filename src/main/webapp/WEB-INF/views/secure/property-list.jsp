@@ -1,83 +1,52 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="java.util.List" %>
-<%@ page import="model.Property" %>
-<%@ page import="model.City" %>
-<html>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<fmt:setLocale value="es_AR"/>
+<!doctype html>
+<html lang="es">
 <head>
-    <title>Property List</title>
-    <style>
-        table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-        }
-        th {
-            background-color: #f2f2f2;
-            text-align: left;
-        }
-    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Propiedades | Gestión de alquileres</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 </head>
-<body>
-<h2>All Properties</h2>
-
-<table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Type</th>
-        <th>Description</th>
-        <th>Address</th>
-        <th>District</th>
-        <th>City</th>
-        <th>Bathrooms</th>
-        <th>Bedrooms</th>
-        <th>Rooms</th>
-        <th>Floors</th>
-        <th>Price</th>
-        <th>Parking</th>
-        <th>Disposition</th>
-        <th>Owner ID</th>
-    </tr>
-    </thead>
-    <tbody>
-    <%
-        List<Property> properties = (List<Property>) request.getAttribute("properties");
-        if (properties != null && !properties.isEmpty()) {
-            for (Property p : properties) {
-                City city = p.getCity();
-    %>
-    <tr>
-        <td><%= p.getPropertyId() %></td>
-        <td><%= p.getTypeOfProperty() %></td>
-        <td><%= p.getDescription() %></td>
-        <td><%= p.getAddress() %></td>
-        <td><%= p.getDistrict() %></td>
-        <td><%= city != null ? city.getCityName() : "N/A" %></td>
-        <td><%= p.getNumberOfBathrooms() %></td>
-        <td><%= p.getNumberOfBedrooms() %></td>
-        <td><%= p.getNumberOfRooms() %></td>
-        <td><%= p.getNumberOfFloors() %></td>
-        <td><%= p.getPrice() %></td>
-        <td><%= p.hasParking() ? "Yes" : "No" %></td>
-        <td><%= p.getDisposition() != null ? p.getDisposition().name() : "N/A" %></td>
-        <td><%= p.getOwnerId() %></td>
-    </tr>
-    <%
-        }
-    } else {
-    %>
-    <tr>
-        <td colspan="14">No properties found.</td>
-    </tr>
-    <% } %>
-    </tbody>
-</table>
-
-<br>
-<a href="property?action=create">Add New Property</a>
-
+<body class="bg-light">
+<main class="container py-5">
+    <a href="<c:url value='/dashboard'/>">Volver al panel</a>
+    <div class="d-flex justify-content-between align-items-center my-3">
+        <h1 class="h3 mb-0">Propiedades</h1>
+        <a class="btn btn-primary" href="<c:url value='/property?action=create'/>">Nueva propiedad</a>
+    </div>
+    <c:choose>
+        <c:when test="${empty properties}">
+            <p>Todavía no hay propiedades registradas.</p>
+        </c:when>
+        <c:otherwise>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                    <tr><th>Propiedad</th><th>Dirección</th><th>Ciudad</th><th>Propietario</th><th>Alquiler</th><th>Acción</th></tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="property" items="${properties}">
+                        <c:url var="editUrl" value="/property">
+                            <c:param name="action" value="edit"/>
+                            <c:param name="id" value="${property.id}"/>
+                        </c:url>
+                        <tr>
+                            <td><c:out value="${property.title}"/></td>
+                            <td><c:out value="${property.address}"/></td>
+                            <td><c:out value="${property.city.name}"/></td>
+                            <td><c:out value="${property.owner.firstName}"/> <c:out value="${property.owner.lastName}"/></td>
+                            <td>ARS <fmt:formatNumber value="${property.price}" minFractionDigits="2" maxFractionDigits="2"/></td>
+                            <td><a href="<c:out value='${editUrl}'/>">Editar</a></td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </c:otherwise>
+    </c:choose>
+</main>
 </body>
 </html>

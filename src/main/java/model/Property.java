@@ -1,55 +1,46 @@
 package model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public class Property {
-    public static enum Disposition {
-        FRONT,
-        BACK
-    }
 
-    private int propertyId;
-    private String typeOfProperty;
+    private Integer id;
+    private String title;
     private String description;
     private String address;
-    private String district;
     private City city;
-    private int numberOfBathrooms;
-    private int numberOfBedrooms;
-    private int numberOfRooms;
-    private int numberOfFloors;
-    private Double mts2constructed;
-    private Double mts2covered;
-    private Double mts2semiCovered;
-    private int propertyAge;
-    private String propertyCondition;
-    private String buildingCategory; // Could be an ENUM
-    private double price;
-    private boolean parking;
-    private ArrayList<Service> services;
-    private String orientation;
-    private List<Task> taskList;
-    private int ownerId;
-    private Disposition disposition;
-    private String imgSource;
+    private String floor;               // piso (null si es casa)
+    private String unit;                // depto / unidad (null si es casa)
+    private BigDecimal price;
+    private BigDecimal maintenanceFee;  // expensas (opcional)
+    private Integer rooms;              // ambientes
+    private Integer bedrooms;           // dormitorios
+    private Integer bathrooms;
+    private boolean parking;            // cochera
+    private LocalDateTime createdAt;
+    private Client owner;
+    private PropertyType propertyType;
+    private PropertyStatus status = PropertyStatus.AVAILABLE;
+    private boolean active = true;
 
-    public Property() {}
-
-    public int getPropertyId() {
-        return propertyId;
+    public Property() {
     }
 
-    public void setPropertyId(int propertyId) {
-        this.propertyId = propertyId;
+    public Integer getId() {
+        return id;
     }
 
-    public String getTypeOfProperty() {
-        return typeOfProperty;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
-    public void setTypeOfProperty(String typeOfProperty) {
-        this.typeOfProperty = typeOfProperty;
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public String getDescription() {
@@ -68,14 +59,6 @@ public class Property {
         this.address = address;
     }
 
-    public String getDistrict() {
-        return district;
-    }
-
-    public void setDistrict(String district) {
-        this.district = district;
-    }
-
     public City getCity() {
         return city;
     }
@@ -84,95 +67,63 @@ public class Property {
         this.city = city;
     }
 
-    public int getNumberOfBathrooms() {
-        return numberOfBathrooms;
+    public String getFloor() {
+        return floor;
     }
 
-    public void setNumberOfBathrooms(int numberOfBathrooms) {
-        this.numberOfBathrooms = numberOfBathrooms;
+    public void setFloor(String floor) {
+        this.floor = floor;
     }
 
-    public int getNumberOfBedrooms() {
-        return numberOfBedrooms;
+    public String getUnit() {
+        return unit;
     }
 
-    public void setNumberOfBedrooms(int numberOfBedrooms) {
-        this.numberOfBedrooms = numberOfBedrooms;
+    public void setUnit(String unit) {
+        this.unit = unit;
     }
 
-    public int getNumberOfRooms() {
-        return numberOfRooms;
-    }
-
-    public void setNumberOfRooms(int numberOfRooms) {
-        this.numberOfRooms = numberOfRooms;
-    }
-
-    public Double getMts2constructed() {
-        return mts2constructed;
-    }
-
-    public void setMts2constructed(Double mts2constructed) {
-        this.mts2constructed = mts2constructed;
-    }
-
-    public int getNumberOfFloors() {
-        return numberOfFloors;
-    }
-
-    public void setNumberOfFloors(int numberOfFloors) {
-        this.numberOfFloors = numberOfFloors;
-    }
-
-    public Double getMts2semiCovered() {
-        return mts2semiCovered;
-    }
-
-    public void setMts2semiCovered(Double mts2semiCovered) {
-        this.mts2semiCovered = mts2semiCovered;
-    }
-
-    public Double getMts2covered() {
-        return mts2covered;
-    }
-
-    public void setMts2covered(Double mts2covered) {
-        this.mts2covered = mts2covered;
-    }
-
-    public int getPropertyAge() {
-        return propertyAge;
-    }
-
-    public void setPropertyAge(int propertyAge) {
-        this.propertyAge = propertyAge;
-    }
-
-    public String getPropertyCondition() {
-        return propertyCondition;
-    }
-
-    public void setPropertyCondition(String propertyCondition) {
-        this.propertyCondition = propertyCondition;
-    }
-
-    public String getBuildingCategory() {
-        return buildingCategory;
-    }
-
-    public void setBuildingCategory(String buildingCategory) {
-        this.buildingCategory = buildingCategory;
-    }
-
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
-    public boolean hasParking() {
+    public BigDecimal getMaintenanceFee() {
+        return maintenanceFee;
+    }
+
+    public void setMaintenanceFee(BigDecimal maintenanceFee) {
+        this.maintenanceFee = maintenanceFee;
+    }
+
+    public Integer getRooms() {
+        return rooms;
+    }
+
+    public void setRooms(Integer rooms) {
+        this.rooms = rooms;
+    }
+
+    public Integer getBedrooms() {
+        return bedrooms;
+    }
+
+    public void setBedrooms(Integer bedrooms) {
+        this.bedrooms = bedrooms;
+    }
+
+    public Integer getBathrooms() {
+        return bathrooms;
+    }
+
+    public void setBathrooms(Integer bathrooms) {
+        this.bathrooms = bathrooms;
+    }
+
+    public boolean isParking() {
         return parking;
     }
 
@@ -180,51 +131,43 @@ public class Property {
         this.parking = parking;
     }
 
-    public ArrayList<Service> getServices() {
-        return services;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setServices(ArrayList<Service> services) {
-        this.services = services;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
-    public String getOrientation() {
-        return orientation;
+    public Client getOwner() {
+        return owner;
     }
 
-    public void setOrientation(String orientation) {
-        this.orientation = orientation;
+    public void setOwner(Client owner) {
+        this.owner = owner;
     }
 
-    public List<Task> getTaskList() {
-        return taskList;
+    public PropertyType getPropertyType() {
+        return propertyType;
     }
 
-    public void setTaskList(List<Task> taskList) {
-        this.taskList = taskList;
+    public void setPropertyType(PropertyType propertyType) {
+        this.propertyType = propertyType;
     }
 
-    public int getOwnerId() {
-        return ownerId;
+    public PropertyStatus getStatus() {
+        return status;
     }
 
-    public void setOwnerId(int ownerId) {
-        this.ownerId = ownerId;
+    public void setStatus(PropertyStatus status) {
+        this.status = status;
     }
 
-    public Disposition getDisposition() {
-        return disposition;
+    public boolean isActive() {
+        return active;
     }
 
-    public void setDisposition(Disposition disposition) {
-        this.disposition = disposition;
-    }
-
-    public String getImgSource() {
-        return imgSource;
-    }
-
-    public void setImgSource(String imgSource) {
-        this.imgSource = imgSource;
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

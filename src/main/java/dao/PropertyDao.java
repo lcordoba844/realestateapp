@@ -1,174 +1,124 @@
 package dao;
 
 import model.City;
+import model.Client;
 import model.Property;
+import model.PropertyStatus;
+import model.PropertyType;
 import util.DatabaseConnection;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 public class PropertyDao {
+    private static final String SELECT = """
+            SELECT p.*, c.name AS city_name, o.first_name, o.last_name
+            FROM properties p
+            JOIN cities c ON p.city_id = c.id
+            JOIN clients o ON p.owner_id = o.id
+            WHERE p.active
+            """;
 
-    public static boolean addNewProperty(Property property) throws SQLException {
-        String sqlQuery = "INSERT INTO properties (type_of_property, description, address, district, id_city, number_of_bathrooms, number_of_bedrooms, number_of_rooms, " +
-                "number_of_floors, mts2constructed, mts2covered, mts2semicovered, property_age, property_condition, building_category, price, parking, orientation, id_owner, disposition) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement statement = conn.prepareStatement(sqlQuery)) {
-
-            City city = property.getCity();
-            statement.setString(1, property.getTypeOfProperty());
-            statement.setString(2, property.getDescription());
-            statement.setString(3, property.getAddress());
-            statement.setString(4, property.getDistrict());
-            statement.setInt(5, city.getCityId());
-            statement.setInt(6, property.getNumberOfBathrooms());
-            statement.setInt(7, property.getNumberOfBedrooms());
-            statement.setInt(8, property.getNumberOfRooms());
-            statement.setInt(9, property.getNumberOfFloors());
-            statement.setDouble(10, property.getMts2constructed());
-            statement.setDouble(11, property.getMts2covered());
-            statement.setDouble(12, property.getMts2semiCovered());
-            statement.setInt(13, property.getPropertyAge());
-            statement.setString(14, property.getPropertyCondition());
-            statement.setString(15, property.getBuildingCategory());
-            statement.setDouble(16, property.getPrice());
-            statement.setBoolean(17, property.hasParking());
-            statement.setString(18, property.getOrientation());
-            statement.setInt(19, property.getOwnerId());
-            statement.setString(20, property.getDisposition().name());
-
-            return statement.executeUpdate() > 0;
-        }
-    }
-
-    public static Property getPropertyById(int propertyId) {
-        String sqlQuery = "SELECT * FROM properties WHERE property_id = ?";
-        Property currentProperty = null;
-
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement statement = conn.prepareStatement(sqlQuery)) {
-
-            statement.setInt(1, propertyId);
-            ResultSet resultSet = statement.executeQuery();
-
-            if (resultSet.next()) {
-                currentProperty = new Property();
-                currentProperty.setPropertyId(resultSet.getInt("property_id"));
-                currentProperty.setTypeOfProperty(resultSet.getString("type_of_property"));
-                currentProperty.setDescription(resultSet.getString("description"));
-                currentProperty.setAddress(resultSet.getString("address"));
-                currentProperty.setDistrict(resultSet.getString("district"));
-
-                int cityId = resultSet.getInt("city_id");
-                City city = CityDao.getCityById(cityId);
-                currentProperty.setCity(city);
-
-                currentProperty.setNumberOfBathrooms(resultSet.getInt("number_of_bathrooms"));
-                currentProperty.setNumberOfBedrooms(resultSet.getInt("number_of_bedrooms"));
-                currentProperty.setNumberOfRooms(resultSet.getInt("number_of_rooms"));
-                currentProperty.setNumberOfFloors(resultSet.getInt("number_of_floors"));
-                currentProperty.setMts2constructed(resultSet.getDouble("mts2constructed"));
-                currentProperty.setMts2covered(resultSet.getDouble("mts2covered"));
-                currentProperty.setMts2semiCovered(resultSet.getDouble("mts2semicovered"));
-                currentProperty.setPropertyAge(resultSet.getInt("property_age"));
-                currentProperty.setPropertyCondition(resultSet.getString("property_condition"));
-                currentProperty.setBuildingCategory(resultSet.getString("building_category"));
-                currentProperty.setPrice(resultSet.getDouble("price"));
-                currentProperty.setParking(resultSet.getBoolean("parking"));
-                currentProperty.setOrientation(resultSet.getString("orientation"));
-                currentProperty.setOwnerId(resultSet.getInt("owner_id"));
-                currentProperty.setDisposition(Property.Disposition.valueOf(resultSet.getString("disposition")));
+    public List<Property> findActive() throws SQLException {
+        List<Property> properties = new ArrayList<>();
+        try (Connection connection = DatabaseConnection.connect();
+             PreparedStatement statement = connection.prepareStatement(SELECT + " ORDER BY p.id DESC");
+             ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) {
+                properties.add(readProperty(rows));
             }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
-        return currentProperty;
+        return properties;
     }
 
-    public static ArrayList<Property> getAllProperties() {
-        ArrayList<Property> listProperties = new ArrayList<>();
-        String sqlQuery = "SELECT * FROM properties";
-
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement statement = conn.prepareStatement(sqlQuery);
-             ResultSet resultSet = statement.executeQuery()) {
-
-            while (resultSet.next()) {
-                Property property = new Property();
-                property.setPropertyId(resultSet.getInt("id_property"));
-                property.setTypeOfProperty(resultSet.getString("type_of_property"));
-                property.setDescription(resultSet.getString("description"));
-                property.setAddress(resultSet.getString("address"));
-                property.setDistrict(resultSet.getString("district"));
-
-                int cityId = resultSet.getInt("id_city");
-                City city = CityDao.getCityById(cityId);
-                property.setCity(city);
-
-                property.setNumberOfBathrooms(resultSet.getInt("number_of_bathrooms"));
-                property.setNumberOfBedrooms(resultSet.getInt("number_of_bedrooms"));
-                property.setNumberOfRooms(resultSet.getInt("number_of_rooms"));
-                property.setNumberOfFloors(resultSet.getInt("number_of_floors"));
-                property.setMts2constructed(resultSet.getDouble("mts2constructed"));
-                property.setMts2covered(resultSet.getDouble("mts2covered"));
-                property.setMts2semiCovered(resultSet.getDouble("mts2semicovered"));
-                property.setPropertyAge(resultSet.getInt("property_age"));
-                property.setPropertyCondition(resultSet.getString("property_condition"));
-                property.setBuildingCategory(resultSet.getString("building_category"));
-                property.setPrice(resultSet.getDouble("price"));
-                property.setParking(resultSet.getBoolean("parking"));
-                property.setOrientation(resultSet.getString("orientation"));
-                property.setOwnerId(resultSet.getInt("id_owner"));
-                property.setDisposition(Property.Disposition.valueOf(resultSet.getString("disposition")));
-
-                listProperties.add(property);
+    public Property findById(int id) throws SQLException {
+        try (Connection connection = DatabaseConnection.connect();
+             PreparedStatement statement = connection.prepareStatement(SELECT + " AND p.id = ?")) {
+            statement.setInt(1, id);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() ? readProperty(rows) : null;
             }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
-
-        return listProperties;
     }
 
-    public static boolean updateProperty(Property property) throws SQLException {
-        String sqlQuery = "UPDATE properties SET type_of_property = ?, description = ?, address = ?, district = ?, city_id = ?, number_of_bathrooms = ?, " +
-                "number_of_bedrooms = ?, number_of_rooms = ?, number_of_floors = ?, mts2constructed = ?, mts2covered = ?, mts2semicovered = ?, property_age = ?, " +
-                "property_condition = ?, building_category = ?, price = ?, parking = ?, orientation = ?, owner_id = ?, disposition = ? WHERE property_id = ?";
-
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement statement = conn.prepareStatement(sqlQuery)) {
-
-            City city = property.getCity();
-            statement.setString(1, property.getTypeOfProperty());
-            statement.setString(2, property.getDescription());
-            statement.setString(3, property.getAddress());
-            statement.setString(4, property.getDistrict());
-            statement.setInt(5, city.getCityId());
-            statement.setInt(6, property.getNumberOfBathrooms());
-            statement.setInt(7, property.getNumberOfBedrooms());
-            statement.setInt(8, property.getNumberOfRooms());
-            statement.setInt(9, property.getNumberOfFloors());
-            statement.setDouble(10, property.getMts2constructed());
-            statement.setDouble(11, property.getMts2covered());
-            statement.setDouble(12, property.getMts2semiCovered());
-            statement.setInt(13, property.getPropertyAge());
-            statement.setString(14, property.getPropertyCondition());
-            statement.setString(15, property.getBuildingCategory());
-            statement.setDouble(16, property.getPrice());
-            statement.setBoolean(17, property.hasParking());
-            statement.setString(18, property.getOrientation());
-            statement.setInt(19, property.getOwnerId());
-            statement.setString(20, property.getDisposition().name());
-            statement.setInt(21, property.getPropertyId());
-
-            return statement.executeUpdate() > 0;
+    public void insert(Property property) throws SQLException {
+        String sql = """
+                INSERT INTO properties (title, description, address, city_id, floor, unit, price, maintenance_fee,
+                                        rooms, bedrooms, bathrooms, parking, property_type, owner_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """;
+        try (Connection connection = DatabaseConnection.connect();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            bindFields(statement, property);
+            statement.executeUpdate();
         }
+    }
+
+    public boolean update(Property property) throws SQLException {
+        String sql = """
+                UPDATE properties SET title = ?, description = ?, address = ?, city_id = ?, floor = ?, unit = ?,
+                    price = ?, maintenance_fee = ?, rooms = ?, bedrooms = ?, bathrooms = ?, parking = ?,
+                    property_type = ?, owner_id = ?
+                WHERE id = ? AND active
+                """;
+        try (Connection connection = DatabaseConnection.connect();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            bindFields(statement, property);
+            statement.setInt(15, property.getId());
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    private void bindFields(PreparedStatement statement, Property property) throws SQLException {
+        statement.setString(1, property.getTitle());
+        statement.setString(2, property.getDescription());
+        statement.setString(3, property.getAddress());
+        statement.setInt(4, property.getCity().getId());
+        statement.setString(5, property.getFloor());
+        statement.setString(6, property.getUnit());
+        statement.setBigDecimal(7, property.getPrice());
+        statement.setBigDecimal(8, property.getMaintenanceFee());
+        statement.setInt(9, property.getRooms());
+        statement.setInt(10, property.getBedrooms());
+        statement.setInt(11, property.getBathrooms());
+        statement.setBoolean(12, property.isParking());
+        statement.setString(13, property.getPropertyType().name());
+        statement.setInt(14, property.getOwner().getId());
+    }
+
+    private Property readProperty(ResultSet row) throws SQLException {
+        City city = new City();
+        city.setId(row.getInt("city_id"));
+        city.setName(row.getString("city_name"));
+
+        Client owner = new Client();
+        owner.setId(row.getInt("owner_id"));
+        owner.setFirstName(row.getString("first_name"));
+        owner.setLastName(row.getString("last_name"));
+
+        Property property = new Property();
+        property.setId(row.getInt("id"));
+        property.setTitle(row.getString("title"));
+        property.setDescription(row.getString("description"));
+        property.setAddress(row.getString("address"));
+        property.setCity(city);
+        property.setFloor(row.getString("floor"));
+        property.setUnit(row.getString("unit"));
+        property.setPrice(row.getBigDecimal("price"));
+        property.setMaintenanceFee(row.getBigDecimal("maintenance_fee"));
+        property.setRooms(row.getInt("rooms"));
+        property.setBedrooms(row.getInt("bedrooms"));
+        property.setBathrooms(row.getInt("bathrooms"));
+        property.setParking(row.getBoolean("parking"));
+        property.setPropertyType(PropertyType.valueOf(row.getString("property_type")));
+        property.setStatus(PropertyStatus.valueOf(row.getString("status")));
+        property.setOwner(owner);
+        property.setCreatedAt(row.getObject("created_at", LocalDateTime.class));
+        return property;
     }
 }

@@ -12,6 +12,9 @@
 <main class="container py-5">
     <h1 class="h3">Gestión de alquileres</h1>
     <p><c:out value="${sessionScope.userEmail}"/> · <c:out value="${sessionScope.userRole}"/></p>
+    <c:if test="${sessionScope.userRole eq 'ADMIN' or sessionScope.userRole eq 'MANAGER'}">
+        <p><a href="<c:url value='/property'/>">Gestionar propiedades</a></p>
+    </c:if>
     <form action="<c:url value='/logout'/>" method="post">
         <button class="btn btn-outline-secondary" type="submit">Cerrar sesión</button>
     </form>

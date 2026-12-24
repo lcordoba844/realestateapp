@@ -1,6 +1,7 @@
 package dao;
 
 import model.City;
+import model.Province;
 import util.DatabaseConnection;
 
 import java.sql.Connection;
@@ -8,76 +9,33 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 public class CityDao {
+    public List<City> findActive() throws SQLException {
+        String sql = """
+                SELECT c.id, c.name, p.id AS province_id, p.name AS province_name
+                FROM cities c
+                JOIN provinces p ON p.id = c.province_id
+                WHERE c.active AND p.active
+                ORDER BY p.name, c.name
+                """;
+        List<City> cities = new ArrayList<>();
+        try (Connection connection = DatabaseConnection.connect();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) {
+                Province province = new Province();
+                province.setId(rows.getInt("province_id"));
+                province.setName(rows.getString("province_name"));
 
-    public static boolean addNewCity(City currentCity) {
-        String sqlQuery = "INSERT INTO cities (description, province_id) VALUES (?, ?)";
-        try (Connection conn = DatabaseConnection.connect();
-            PreparedStatement statement = conn.prepareStatement(sqlQuery);) {
-            statement.setString(1, currentCity.getCityName());
-            statement.setInt(2, currentCity.getProvinceId());
-            return statement.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    public static City getCityById(int idCity) {
-        String sqlQuery = "SELECT * FROM cities WHERE id_city = ?";
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement statement = conn.prepareStatement(sqlQuery)) {
-            statement.setInt(1, idCity);
-            ResultSet resultSet = statement.executeQuery();
-            if (resultSet.next()) {
-                City currentCity = new City();
-                currentCity.setCityId(resultSet.getInt("id_city"));
-                currentCity.setCityName(resultSet.getString("description"));
-                currentCity.setProvinceId(resultSet.getInt("id_province"));
-                return currentCity;
+                City city = new City();
+                city.setId(rows.getInt("id"));
+                city.setName(rows.getString("name"));
+                city.setProvince(province);
+                cities.add(city);
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
-        return null;
-    }
-
-    public static ArrayList<City> getAllCities() {
-        ArrayList<City> listCities = new ArrayList<>();
-        String sqlQuery = "SELECT * FROM cities c";
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement statement = conn.prepareStatement(sqlQuery);
-             ResultSet resultSet = statement.executeQuery();) {
-           while (resultSet.next()) {
-               City currentCity = new City();
-               currentCity.setCityId(resultSet.getInt("id_city"));
-               currentCity.setCityName(resultSet.getString("description"));
-               currentCity.setProvinceId(resultSet.getInt("id_province"));
-               listCities.add(currentCity);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return listCities;
-    }
-
-    public static boolean updateCity(City updCity) {
-        String sqlQuery = "UPDATE cities SET cityi_id, city_name = ?, province_id = ? WHERE city_id = ?";
-
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement statement = conn.prepareStatement(sqlQuery)) {
-
-            statement.setInt(1, updCity.getCityId());
-            statement.setString(2, updCity.getCityName());
-            statement.setInt(3, updCity.getProvinceId());
-
-            int rowsUpdated = statement.executeUpdate();
-
-            return rowsUpdated > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return false;
+        return cities;
     }
 }

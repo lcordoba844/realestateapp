@@ -1,31 +1,40 @@
 package model;
 
 public class City {
-    private int cityId;
-    private String cityName;
-    private int provinceId;
+    private Integer id;
+    private String name;
+    private Province province;
+    private boolean active = true;
 
-    public int getCityId() {
-        return cityId;
+    public Integer getId() {
+        return id;
     }
 
-    public void setCityId(int cityId) {
-        this.cityId = cityId;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
-    public String getCityName() {
-        return cityName;
+    public String getName() {
+        return name;
     }
 
-    public void setCityName(String cityName) {
-        this.cityName = cityName;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public int getProvinceId() {
-        return provinceId;
+    public Province getProvince() {
+        return province;
     }
 
-    public void setProvinceId(int provinceId) {
-        this.provinceId = provinceId;
+    public void setProvince(Province province) {
+        this.province = province;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

@@ -10,6 +10,7 @@ public class Rental {
     private BigDecimal monthlyRent;
     private LocalDate startDate;
     private LocalDate endDate;
+    private boolean active = true;
 
     public Integer getId() {
         return id;
@@ -57,5 +58,13 @@ public class Rental {
 
     public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

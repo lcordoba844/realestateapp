@@ -7,7 +7,7 @@ Aplicación web Java 25 con Servlets, JSP, JSTL y PostgreSQL.
 Desde la raíz del repositorio, iniciá PostgreSQL y empaquetá la aplicación.
 
 ```sh
-docker compose -f database/docker-compose.yaml up -d --wait
+docker compose -f infra/postgres/docker-compose.yaml up -d --wait
 mvn clean package
 ```
 
@@ -16,12 +16,12 @@ tu instalación tiene el comando independiente. Maven descarga el driver JDBC
 `org.postgresql:postgresql` y lo incluye en el WAR.
 
 Compose crea la base `realestate` e inicializa un volumen nuevo con
-`database/schema.sql`. PostgreSQL escucha en `127.0.0.1:5434`. Para aplicar el
+`infra/postgres/schema.sql`. PostgreSQL escucha en `127.0.0.1:5434`. Para aplicar el
 esquema a un volumen existente, ejecutá lo siguiente.
 
 ```sh
-docker compose -f database/docker-compose.yaml exec -T postgres \
-  psql -v ON_ERROR_STOP=1 -U realestate -d realestate < database/schema.sql
+docker compose -f infra/postgres/docker-compose.yaml exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U realestate -d realestate < infra/postgres/schema.sql
 ```
 
 ## Alta de usuarios

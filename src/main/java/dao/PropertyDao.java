@@ -5,7 +5,7 @@ import model.Client;
 import model.Property;
 import model.PropertyStatus;
 import model.PropertyType;
-import util.DatabaseConnection;
+import database.DatabaseConnection;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

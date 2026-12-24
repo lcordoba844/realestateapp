@@ -1,3 +1,5 @@
+name: realestateapp
+
 services:
   postgres:
     image: postgres:15
@@ -9,9 +11,9 @@ services:
       - "127.0.0.1:${REALESTATE_DB_PORT:-5434}:5432"
     volumes:
       - realestate-data:/var/lib/postgresql/data
-      - ./database:/docker-entrypoint-initdb.d:ro
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U realestate -d realestate"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "realestate", "-d", "realestate"]
       interval: 2s
       timeout: 3s
       retries: 15

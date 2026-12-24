@@ -7,26 +7,31 @@ Aplicación web Java 25 con Servlets, JSP, JSTL y PostgreSQL.
 Desde la raíz del repositorio, iniciá PostgreSQL y empaquetá la aplicación.
 
 ```sh
-docker compose up -d --wait
+docker compose -f database/docker-compose.yaml up -d --wait
 mvn clean package
 ```
 
-Con la instalación de Docker de Homebrew y Colima también podés ejecutar
-`docker-compose up -d --wait` si el subcomando `docker compose` no está habilitado.
+Con Homebrew y Colima, usá `docker-compose` en lugar de `docker compose` si
+tu instalación tiene el comando independiente. Maven descarga el driver JDBC
+`org.postgresql:postgresql` y lo incluye en el WAR.
 
-Desplegá `target/realestateapp.war` en Tomcat 10.1 o publicá el proyecto Maven
-desde Eclipse. Abrí <http://localhost:8080/realestateapp/Login>.
-
-Compose mantiene los datos en un volumen y publica PostgreSQL solo en
-`127.0.0.1:5434`.
-
-Si creaste el volumen con una revisión anterior que solo tenía autenticación,
-aplicá el catálogo de propiedades sobre esa misma base.
+Compose crea la base `realestate` e inicializa un volumen nuevo con
+`database/schema.sql`. PostgreSQL escucha en `127.0.0.1:5434`. Para aplicar el
+esquema a un volumen existente, ejecutá lo siguiente.
 
 ```sh
-docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U realestate -d realestate < database/03-property.sql
+docker compose -f database/docker-compose.yaml exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U realestate -d realestate < database/schema.sql
 ```
 
-Tomcat acepta las variables `REALESTATE_DB_URL`, `REALESTATE_DB_USER` y
-`REALESTATE_DB_PASSWORD` para otras bases. Si usás `REALESTATE_DB_PORT` para cambiar
-el puerto de Compose, ajustá también el puerto de `REALESTATE_DB_URL`.
+## Despliegue
+
+Desplegá `target/realestateapp.war` en Tomcat 10.1 o publicá el proyecto Maven
+desde Eclipse. Abrí <http://localhost:8080/realestateapp/Login> e ingresá con
+la cuenta `ADMIN` configurada en PostgreSQL.
+
+## Configuración de la conexión
+
+Tomcat acepta `REALESTATE_DB_URL`, `REALESTATE_DB_USER` y
+`REALESTATE_DB_PASSWORD`. Si usás `REALESTATE_DB_PORT` para cambiar el puerto
+de Compose, ajustá también el puerto de `REALESTATE_DB_URL`.

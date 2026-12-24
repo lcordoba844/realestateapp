@@ -2,7 +2,7 @@ package dao;
 
 import model.User;
 import model.UserRole;
-import util.DatabaseConnection;
+import database.DatabaseConnection;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

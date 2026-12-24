@@ -32,12 +32,11 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        if ("/property".equals(path)) {
-            Object role = session.getAttribute("userRole");
-            if (role != UserRole.ADMIN && role != UserRole.MANAGER) {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN);
-                return;
-            }
+        Object role = session.getAttribute("userRole");
+        if (("/users/new".equals(path) && role != UserRole.ADMIN)
+                || ("/property".equals(path) && role != UserRole.ADMIN && role != UserRole.MANAGER)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
         }
 
         chain.doFilter(request, response);

@@ -16,6 +16,7 @@
         <p><a href="<c:url value='/users/new'/>">Nuevo usuario</a></p>
     </c:if>
     <c:if test="${sessionScope.userRole eq 'ADMIN' or sessionScope.userRole eq 'MANAGER'}">
+        <p><a href="<c:url value='/clients'/>">Gestionar clientes</a></p>
         <p><a href="<c:url value='/property'/>">Gestionar propiedades</a></p>
         <p><a href="<c:url value='/locations'/>">Provincias y ciudades</a></p>
     </c:if>

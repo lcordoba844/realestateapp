@@ -34,7 +34,7 @@ public class AuthFilter implements Filter {
 
         Object role = session.getAttribute("userRole");
         if (("/users/new".equals(path) && role != UserRole.ADMIN)
-                || (("/property".equals(path) || "/locations".equals(path))
+                || (("/property".equals(path) || "/locations".equals(path) || "/clients".equals(path))
                     && role != UserRole.ADMIN && role != UserRole.MANAGER)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;

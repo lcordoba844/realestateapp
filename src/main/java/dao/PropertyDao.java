@@ -47,9 +47,16 @@ public class PropertyDao {
     }
 
     public boolean hasActiveProperties(Connection connection, int cityId) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT 1 FROM properties WHERE city_id = ? AND active LIMIT 1")) {
-            statement.setInt(1, cityId);
+        return hasActiveReference(connection, "SELECT 1 FROM properties WHERE city_id = ? AND active LIMIT 1", cityId);
+    }
+
+    public boolean hasActivePropertiesForOwner(Connection connection, int ownerId) throws SQLException {
+        return hasActiveReference(connection, "SELECT 1 FROM properties WHERE owner_id = ? AND active LIMIT 1", ownerId);
+    }
+
+    private boolean hasActiveReference(Connection connection, String sql, int id) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, id);
             try (ResultSet rows = statement.executeQuery()) {
                 return rows.next();
             }
@@ -61,14 +68,16 @@ public class PropertyDao {
                 INSERT INTO properties (title, description, address, city_id, floor, unit, price, maintenance_fee,
                                         rooms, bedrooms, bathrooms, parking, property_type, owner_id)
                 SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-                WHERE EXISTS (SELECT 1 FROM cities WHERE id = ? AND active FOR SHARE)
+                WHERE EXISTS (SELECT 1 FROM cities c CROSS JOIN clients o
+                              WHERE c.id = ? AND c.active AND o.id = ? AND o.active FOR SHARE)
                 """;
         try (Connection connection = DatabaseConnection.connect();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             bindFields(statement, property);
             statement.setInt(15, property.getCity().getId());
+            statement.setInt(16, property.getOwner().getId());
             if (statement.executeUpdate() != 1) {
-                throw new IllegalArgumentException("Seleccioná una ciudad activa.");
+                throw new IllegalArgumentException("Seleccioná una ciudad y un propietario activos.");
             }
         }
     }
@@ -79,13 +88,15 @@ public class PropertyDao {
                     price = ?, maintenance_fee = ?, rooms = ?, bedrooms = ?, bathrooms = ?, parking = ?,
                     property_type = ?, owner_id = ?
                 WHERE id = ? AND active
-                  AND EXISTS (SELECT 1 FROM cities WHERE id = ? AND active FOR SHARE)
+                  AND EXISTS (SELECT 1 FROM cities c CROSS JOIN clients o
+                              WHERE c.id = ? AND c.active AND o.id = ? AND o.active FOR SHARE)
                 """;
         try (Connection connection = DatabaseConnection.connect();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             bindFields(statement, property);
             statement.setInt(15, property.getId());
             statement.setInt(16, property.getCity().getId());
+            statement.setInt(17, property.getOwner().getId());
             return statement.executeUpdate() == 1;
         }
     }

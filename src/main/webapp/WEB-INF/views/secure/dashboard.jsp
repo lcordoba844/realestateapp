@@ -12,6 +12,9 @@
 <main class="container py-5">
     <h1 class="h3">Gestión de alquileres</h1>
     <p><c:out value="${sessionScope.userEmail}"/> · <c:out value="${sessionScope.userRole}"/></p>
+    <c:if test="${sessionScope.userRole eq 'ADMIN'}">
+        <p><a href="<c:url value='/users/new'/>">Nuevo usuario</a></p>
+    </c:if>
     <c:if test="${sessionScope.userRole eq 'ADMIN' or sessionScope.userRole eq 'MANAGER'}">
         <p><a href="<c:url value='/property'/>">Gestionar propiedades</a></p>
     </c:if>

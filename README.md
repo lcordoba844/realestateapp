@@ -24,11 +24,12 @@ docker compose -f database/docker-compose.yaml exec -T postgres \
   psql -v ON_ERROR_STOP=1 -U realestate -d realestate < database/schema.sql
 ```
 
-## Despliegue
+## Alta de usuarios
 
 Desplegá `target/realestateapp.war` en Tomcat 10.1 o publicá el proyecto Maven
 desde Eclipse. Abrí <http://localhost:8080/realestateapp/Login> e ingresá con
-la cuenta `ADMIN` configurada en PostgreSQL.
+la cuenta `ADMIN` configurada en PostgreSQL. Desde **Nuevo usuario**, un `ADMIN`
+puede dar de alta cuentas con rol `ADMIN`, `MANAGER` o `CLIENT`.
 
 ## Configuración de la conexión
 

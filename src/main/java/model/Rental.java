@@ -1,13 +1,11 @@
 package model;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Rental {
     private Integer id;
     private Property property;
     private Client tenant;
-    private BigDecimal monthlyRent;
     private LocalDate startDate;
     private LocalDate endDate;
     private boolean active = true;
@@ -34,14 +32,6 @@ public class Rental {
 
     public void setTenant(Client tenant) {
         this.tenant = tenant;
-    }
-
-    public BigDecimal getMonthlyRent() {
-        return monthlyRent;
-    }
-
-    public void setMonthlyRent(BigDecimal monthlyRent) {
-        this.monthlyRent = monthlyRent;
     }
 
     public LocalDate getStartDate() {

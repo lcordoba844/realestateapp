@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: realestate
+      POSTGRES_USER: realestate
+      POSTGRES_PASSWORD: realestate-local
+    ports:
+      - "127.0.0.1:${REALESTATE_DB_PORT:-5434}:5432"
+    volumes:
+      - realestate-data:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U realestate -d realestate"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  realestate-data:

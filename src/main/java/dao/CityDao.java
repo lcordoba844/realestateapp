@@ -38,4 +38,45 @@ public class CityDao {
         }
         return cities;
     }
+
+    public boolean insert(String name, int provinceId) throws SQLException {
+        String sql = """
+                INSERT INTO cities (name, province_id)
+                SELECT ?, id FROM provinces WHERE id = ? AND active FOR SHARE
+                """;
+        try (Connection connection = DatabaseConnection.connect();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, name);
+            statement.setInt(2, provinceId);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public boolean rename(int id, String name) throws SQLException {
+        try (Connection connection = DatabaseConnection.connect();
+             PreparedStatement statement = connection.prepareStatement(
+                     "UPDATE cities SET name = ? WHERE id = ? AND active")) {
+            statement.setString(1, name);
+            statement.setInt(2, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public boolean deactivate(Connection connection, int id) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE cities SET active = FALSE WHERE id = ? AND active")) {
+            statement.setInt(1, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    public boolean hasActiveCities(Connection connection, int provinceId) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT 1 FROM cities WHERE province_id = ? AND active LIMIT 1")) {
+            statement.setInt(1, provinceId);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next();
+            }
+        }
+    }
 }

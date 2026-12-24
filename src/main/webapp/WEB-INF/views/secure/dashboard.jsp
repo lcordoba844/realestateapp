@@ -17,6 +17,7 @@
     </c:if>
     <c:if test="${sessionScope.userRole eq 'ADMIN' or sessionScope.userRole eq 'MANAGER'}">
         <p><a href="<c:url value='/property'/>">Gestionar propiedades</a></p>
+        <p><a href="<c:url value='/locations'/>">Provincias y ciudades</a></p>
     </c:if>
     <form action="<c:url value='/logout'/>" method="post">
         <button class="btn btn-outline-secondary" type="submit">Cerrar sesión</button>

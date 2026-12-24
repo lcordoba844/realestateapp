@@ -1,0 +1,20 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel | Gestión de alquileres</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<main class="container py-5">
+    <h1 class="h3">Gestión de alquileres</h1>
+    <p><c:out value="${sessionScope.userEmail}"/> · <c:out value="${sessionScope.userRole}"/></p>
+    <form action="<c:url value='/logout'/>" method="post">
+        <button class="btn btn-outline-secondary" type="submit">Cerrar sesión</button>
+    </form>
+</main>
+</body>
+</html>

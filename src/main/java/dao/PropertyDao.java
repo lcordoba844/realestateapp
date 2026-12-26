@@ -17,7 +17,10 @@ import java.util.List;
 
 public class PropertyDao {
     private static final String SELECT = """
-            SELECT p.*, c.name AS city_name, o.first_name, o.last_name
+            SELECT p.*, EXISTS (
+                SELECT 1 FROM rentals r WHERE r.property_id = p.id AND r.active
+                AND CURRENT_DATE BETWEEN r.start_date AND r.end_date
+            ) AS occupied, c.name AS city_name, o.first_name, o.last_name
             FROM properties p
             JOIN cities c ON p.city_id = c.id
             JOIN clients o ON p.owner_id = o.id
@@ -143,7 +146,8 @@ public class PropertyDao {
         property.setBathrooms(row.getInt("bathrooms"));
         property.setParking(row.getBoolean("parking"));
         property.setPropertyType(PropertyType.valueOf(row.getString("property_type")));
-        property.setStatus(PropertyStatus.valueOf(row.getString("status")));
+        property.setStatus(row.getBoolean("occupied") ? PropertyStatus.RENTED
+                : PropertyStatus.valueOf(row.getString("status")));
         property.setOwner(owner);
         property.setCreatedAt(row.getObject("created_at", LocalDateTime.class));
         return property;
